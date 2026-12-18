@@ -3,17 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TETRIS — Classic & Modern Arcade</title>
+  <title>TETRIS — Arcade Edition</title>
   <style>
     :root {
-      --bg-main: #090d16;
-      --bg-panel: #111827;
-      --bg-card: #182235;
-      --border: #25324a;
-      --text-primary: #f1f5f9;
+      --bg-deep: #070b14;
+      --bg-panel: #101829;
+      --bg-card: #17233a;
+      --border: #253654;
+      --border-glow: #38bdf8;
+      --text-main: #f1f5f9;
       --text-muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.35);
+      --accent-2: #818cf8;
+      --gold: #facc15;
       --danger: #f43f5e;
       --success: #10b981;
     }
@@ -27,37 +29,44 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body {
+      height: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      background: radial-gradient(circle at top, #131c31 0%, var(--bg-main) 65%);
-      color: var(--text-primary);
+      background: radial-gradient(circle at 50% 0%, #15223d 0%, var(--bg-deep) 68%);
+      color: var(--text-main);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 12px;
-      overflow-x: hidden;
+      padding: 8px 12px;
+      gap: 8px;
     }
 
-    /* Header */
+    /* =====================================================================
+       HEADER / UTILITY BAR
+       ===================================================================== */
     .header {
       width: 100%;
       max-width: 780px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
-      padding: 0 4px;
+      gap: 8px;
+      padding: 0 2px;
     }
 
     .logo {
-      font-size: 1.65rem;
+      font-size: 1.45rem;
       font-weight: 900;
       letter-spacing: 0.14em;
       display: flex;
       gap: 2px;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
     }
 
     .logo span:nth-child(1) { color: #ef4444; }
@@ -69,65 +78,74 @@
 
     .header-actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
-    .icon-btn {
+    .util-btn {
       background: var(--bg-card);
-      color: var(--text-primary);
+      color: var(--text-main);
       border: 1px solid var(--border);
+      border-bottom: 2px solid #0b1120;
       border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
+      gap: 5px;
+      touch-action: manipulation;
+      transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
     }
 
-    .icon-btn:hover {
-      background: #22304a;
+    .util-btn:hover {
+      background: #203152;
       border-color: var(--accent);
     }
 
-    .icon-btn:active {
-      transform: scale(0.96);
+    .util-btn:active,
+    .util-btn.is-pressed {
+      transform: translateY(1px) scale(0.97);
+      background: #1d4ed8;
+      border-color: #60a5fa;
     }
 
-    /* Main Arcade Layout */
-    .arcade-layout {
+    /* =====================================================================
+       MAIN 3-COLUMN ARCADE STAGE
+       ===================================================================== */
+    .arcade-stage {
       display: grid;
-      grid-template-columns: 165px auto 175px;
-      gap: 16px;
+      grid-template-columns: 162px auto 162px;
+      gap: 12px;
       align-items: start;
+      justify-content: center;
       width: 100%;
       max-width: 780px;
-      justify-content: center;
     }
 
-    .side-panel {
+    .side-col {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .card {
+    .panel {
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      padding: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     }
 
-    .card-title {
-      font-size: 0.72rem;
-      font-weight: 700;
+    .panel-title {
+      font-size: 0.68rem;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.1em;
       color: var(--text-muted);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -137,105 +155,108 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #0b101d;
+      background: #080d18;
+      border: 1px solid #1c2a44;
       border-radius: 10px;
-      border: 1px solid #1c273d;
-      padding: 6px;
+      padding: 5px;
+      transition: opacity 0.15s ease;
     }
 
     .preview-box.dimmed canvas {
-      opacity: 0.35;
-      filter: grayscale(65%);
+      opacity: 0.3;
+      filter: grayscale(70%);
     }
 
     /* Stats */
-    .stat-list {
+    .stat-grid {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
-    .stat-item {
+    .stat-box {
       background: var(--bg-card);
-      border: 1px solid #22304a;
+      border: 1px solid #223250;
       border-radius: 10px;
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
+      padding: 6px 9px;
     }
 
     .stat-label {
-      font-size: 0.68rem;
+      display: block;
+      font-size: 0.62rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--text-muted);
     }
 
-    .stat-value {
-      font-size: 1.25rem;
+    .stat-val {
+      display: block;
+      font-size: 1.12rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      color: var(--text-primary);
-      margin-top: 2px;
+      color: var(--text-main);
+      margin-top: 1px;
     }
 
-    .stat-value.highlight {
-      color: var(--accent);
-    }
+    .stat-val.accent { color: var(--accent); }
+    .stat-val.gold { color: var(--gold); }
 
-    .stat-value.gold {
-      color: #facc15;
-    }
-
-    /* Center Board */
-    .board-wrapper {
+    /* Center Playfield */
+    .board-frame {
       position: relative;
       background: var(--bg-panel);
-      border: 2px solid #2c3e5e;
+      border: 2px solid #2c4166;
       border-radius: 16px;
-      padding: 8px;
-      box-shadow: 0 0 40px rgba(0, 0, 0, 0.6), inset 0 0 18px rgba(0, 0, 0, 0.5);
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      padding: 7px;
+      box-shadow: 0 0 36px rgba(0, 0, 0, 0.65), inset 0 0 16px rgba(0, 0, 0, 0.5);
+      transition: transform 0.08s ease-out, border-color 0.2s ease;
+    }
+
+    .board-frame.bump {
+      transform: translateY(3px);
+    }
+
+    .board-frame.tetris-glow {
+      border-color: var(--accent);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.45), inset 0 0 16px rgba(56, 189, 248, 0.2);
     }
 
     #game-canvas {
       display: block;
-      background: #070b14;
+      background: #060a12;
       border-radius: 10px;
     }
 
     /* Floating Action Toast */
-    .action-toast {
+    .toast {
       position: absolute;
       top: 38%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.8);
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       font-weight: 900;
       letter-spacing: 0.08em;
       text-align: center;
       color: #fff;
-      text-shadow: 0 2px 14px rgba(56, 189, 248, 0.9), 0 0 4px #000;
+      text-shadow: 0 2px 16px rgba(56, 189, 248, 0.95), 0 0 4px #000;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.2s ease, transform 0.25s ease;
+      transition: opacity 0.18s ease, transform 0.22s ease;
       z-index: 15;
       white-space: nowrap;
     }
 
-    .action-toast.show {
+    .toast.show {
       opacity: 1;
-      transform: translate(-50%, -65%) scale(1.05);
+      transform: translate(-50%, -68%) scale(1.06);
     }
 
     /* Overlays */
     .overlay {
       position: absolute;
-      inset: 8px;
-      background: rgba(7, 11, 20, 0.86);
+      inset: 7px;
+      background: rgba(6, 10, 18, 0.88);
       backdrop-filter: blur(6px);
       border-radius: 10px;
       display: flex;
@@ -243,9 +264,9 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 20px;
+      padding: 18px;
       z-index: 20;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.18s ease;
     }
 
     .overlay.hidden {
@@ -254,43 +275,44 @@
     }
 
     .overlay h2 {
-      font-size: 1.75rem;
+      font-size: 1.65rem;
       font-weight: 900;
       letter-spacing: 0.1em;
       margin-bottom: 8px;
     }
 
     .overlay p {
-      font-size: 0.88rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       line-height: 1.45;
-      max-width: 240px;
+      max-width: 230px;
     }
 
-    .final-stats {
+    .final-grid {
       width: 100%;
       max-width: 220px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 18px;
+      padding: 10px;
+      margin-bottom: 16px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
 
-    .final-stat-cell span {
+    .final-cell span {
       display: block;
-      font-size: 0.68rem;
+      font-size: 0.62rem;
       color: var(--text-muted);
       text-transform: uppercase;
+      font-weight: 700;
     }
 
-    .final-stat-cell strong {
-      font-size: 1.15rem;
-      color: var(--text-primary);
+    .final-cell strong {
+      font-size: 1.08rem;
+      color: var(--text-main);
     }
 
     .primary-btn {
@@ -298,14 +320,15 @@
       color: #fff;
       border: none;
       border-radius: 12px;
-      padding: 12px 26px;
-      font-size: 0.95rem;
+      padding: 11px 24px;
+      font-size: 0.9rem;
       font-weight: 800;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       cursor: pointer;
       box-shadow: 0 6px 20px rgba(14, 165, 233, 0.4);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
 
     .primary-btn:hover {
@@ -317,234 +340,321 @@
       transform: translateY(0) scale(0.97);
     }
 
-    /* Controls Guide */
-    .controls-list {
+    /* =====================================================================
+       ALWAYS-VISIBLE ON-SCREEN CONTROLLER (DESKTOP + MOBILE)
+       ===================================================================== */
+    .controller-dock {
+      width: 100%;
+      max-width: 780px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-group-move {
+      flex: 1.15;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .ctrl-group-drop {
+      flex: 0.85;
+      display: flex;
+    }
+
+    .ctrl-group-action {
+      flex: 1.2;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      position: relative;
+      background: linear-gradient(180deg, #1d2c48 0%, #142036 100%);
+      color: var(--text-main);
+      border: 1px solid #304569;
+      border-bottom: 4px solid #090f1c;
+      border-radius: 12px;
+      padding: 10px 8px 8px;
+      min-height: 52px;
+      width: 100%;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      font-size: 0.76rem;
-    }
-
-    .control-row {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      color: var(--text-muted);
+      justify-content: center;
+      gap: 2px;
+      touch-action: manipulation;
+      transition: transform 0.06s ease, background 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease;
     }
 
-    .kbd {
+    .ctrl-btn:hover {
+      background: linear-gradient(180deg, #25385c 0%, #1a2a47 100%);
+      border-color: #4f6d9e;
+    }
+
+    .ctrl-btn:active,
+    .ctrl-btn.is-pressed {
+      transform: translateY(3px);
+      border-bottom-width: 1px;
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      border-color: #38bdf8;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+    }
+
+    .ctrl-btn.btn-drop {
+      background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
+      border-color: #38bdf8;
+      border-bottom-color: #082f49;
+      color: #ffffff;
+    }
+
+    .ctrl-btn.btn-drop:hover {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    }
+
+    .ctrl-btn.btn-drop:active,
+    .ctrl-btn.btn-drop.is-pressed {
+      background: linear-gradient(180deg, #7dd3fc 0%, #0ea5e9 100%);
+      color: #082f49;
+    }
+
+    .ctrl-btn.btn-hold {
+      background: linear-gradient(180deg, #4338ca 0%, #312e81 100%);
+      border-color: #6366f1;
+      border-bottom-color: #1e1b4b;
+    }
+
+    .ctrl-btn.btn-hold:hover {
+      background: linear-gradient(180deg, #4f46e5 0%, #3730a3 100%);
+    }
+
+    .ctrl-icon {
+      font-size: 1.05rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .ctrl-label {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      opacity: 0.95;
+    }
+
+    .ctrl-hint {
+      font-size: 0.56rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #cbd5e1;
+      background: rgba(7, 11, 20, 0.45);
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-top: 1px;
+    }
+
+    .kbd-mini {
       background: #1e293b;
       color: #e2e8f0;
       border: 1px solid #334155;
-      border-bottom-width: 2px;
-      border-radius: 5px;
-      padding: 2px 6px;
+      border-radius: 4px;
+      padding: 1px 5px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.7rem;
+      font-size: 0.64rem;
       font-weight: 700;
     }
 
-    /* Mobile / Touch Controls */
-    .touch-controls {
-      display: none;
-      width: 100%;
-      max-width: 420px;
-      margin-top: 12px;
-      gap: 8px;
-      flex-direction: column;
-    }
-
-    .touch-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-
-    .touch-btn {
-      background: var(--bg-card);
-      color: var(--text-primary);
-      border: 1px solid var(--border);
-      border-bottom: 3px solid #0f172a;
-      border-radius: 12px;
-      padding: 13px 6px;
-      font-size: 0.85rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      touch-action: manipulation;
-    }
-
-    .touch-btn:active {
-      background: #263654;
-      transform: translateY(2px);
-      border-bottom-width: 1px;
-    }
-
-    .touch-btn.accent {
-      background: #1e3a5f;
-      border-color: #38bdf8;
-      color: #e0f2fe;
-    }
-
-    /* Responsive Breakpoints */
-    @media (max-width: 740px) {
-      .arcade-layout {
-        grid-template-columns: 1fr auto 1fr;
+    /* =====================================================================
+       RESPONSIVE BREAKPOINTS
+       ===================================================================== */
+    @media (max-width: 720px) {
+      .arcade-stage {
+        grid-template-columns: 112px auto 112px;
         gap: 8px;
       }
 
-      .card {
+      .panel {
         padding: 8px;
       }
 
-      .controls-card {
-        display: none;
+      .stat-val {
+        font-size: 0.98rem;
       }
 
-      .touch-controls {
-        display: flex;
+      .controller-dock {
+        flex-wrap: wrap;
+        padding: 8px;
+        gap: 8px;
       }
 
-      .stat-value {
-        font-size: 1rem;
+      .ctrl-group-move {
+        flex: 1 1 56%;
+      }
+
+      .ctrl-group-drop {
+        flex: 1 1 38%;
+      }
+
+      .ctrl-group-action {
+        flex: 1 1 100%;
+      }
+
+      .ctrl-btn {
+        min-height: 46px;
+        padding: 7px 4px 6px;
       }
     }
 
-    @media (max-width: 500px) {
+    @media (max-width: 480px) {
       body {
-        padding: 8px;
+        padding: 6px;
+        gap: 6px;
         justify-content: flex-start;
       }
 
       .logo {
-        font-size: 1.3rem;
+        font-size: 1.2rem;
       }
 
-      .icon-btn {
-        padding: 6px 9px;
-        font-size: 0.78rem;
+      .util-btn {
+        padding: 5px 8px;
+        font-size: 0.72rem;
       }
 
-      .arcade-layout {
-        grid-template-columns: 92px auto 92px;
+      .arcade-stage {
+        grid-template-columns: 88px auto 88px;
         gap: 6px;
       }
 
-      .card-title {
-        font-size: 0.62rem;
-        margin-bottom: 4px;
-      }
-
-      .stat-item {
-        padding: 5px 6px;
-      }
-
-      .stat-label {
+      .panel-title {
         font-size: 0.58rem;
       }
 
-      .stat-value {
-        font-size: 0.9rem;
+      .stat-box {
+        padding: 4px 6px;
+      }
+
+      .stat-label {
+        font-size: 0.54rem;
+      }
+
+      .stat-val {
+        font-size: 0.88rem;
+      }
+
+      .ctrl-hint {
+        display: none;
       }
     }
   </style>
 </head>
 <body>
 
-  <!-- Header -->
+  <!-- Header & Utility Bar -->
   <header class="header">
     <div class="logo" aria-label="TETRIS">
       <span>T</span><span>E</span><span>T</span><span>R</span><span>I</span><span>S</span>
     </div>
     <div class="header-actions">
-      <button id="btn-mute" class="icon-btn" title="Mute / Unmute Sound">🔊 Sound</button>
-      <button id="btn-pause" class="icon-btn" title="Pause (P)">⏸ Pause</button>
-      <button id="btn-restart" class="icon-btn" title="Restart (R)">↻ Reset</button>
+      <button id="btn-mute" class="util-btn" title="Suara On/Off">🔊 Suara</button>
+      <button id="btn-pause" class="util-btn" title="Jeda / Lanjut (P)">⏸ Jeda</button>
+      <button id="btn-restart" class="util-btn" title="Ulangi (R)">↻ Ulang</button>
     </div>
   </header>
 
-  <!-- Main 3-Column Arcade Layout -->
-  <main class="arcade-layout">
-    <!-- Left Panel: HOLD & Stats -->
-    <aside class="side-panel">
-      <div class="card">
-        <div class="card-title">
-          <span>Hold</span>
-          <span class="kbd">C</span>
+  <!-- Main 3-Column Arcade Stage -->
+  <main class="arcade-stage">
+    <!-- Left Column: HOLD & Stats -->
+    <aside class="side-col">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Tahan / Hold</span>
+          <span class="kbd-mini">C</span>
         </div>
         <div id="hold-box" class="preview-box">
           <canvas id="hold-canvas"></canvas>
         </div>
       </div>
 
-      <div class="card">
-        <div class="stat-list">
-          <div class="stat-item">
-            <span class="stat-label">Score</span>
-            <span id="stat-score" class="stat-value highlight">0</span>
+      <div class="panel">
+        <div class="stat-grid">
+          <div class="stat-box">
+            <span class="stat-label">Skor</span>
+            <span id="stat-score" class="stat-val accent">0</span>
           </div>
-          <div class="stat-item">
-            <span class="stat-label">Best</span>
-            <span id="stat-best" class="stat-value gold">0</span>
+          <div class="stat-box">
+            <span class="stat-label">Skor Tertinggi</span>
+            <span id="stat-best" class="stat-val gold">0</span>
           </div>
-          <div class="stat-item">
+          <div class="stat-box">
             <span class="stat-label">Level</span>
-            <span id="stat-level" class="stat-value">1</span>
+            <span id="stat-level" class="stat-val">1</span>
           </div>
-          <div class="stat-item">
-            <span class="stat-label">Lines</span>
-            <span id="stat-lines" class="stat-value">0</span>
+          <div class="stat-box">
+            <span class="stat-label">Baris</span>
+            <span id="stat-lines" class="stat-val">0</span>
           </div>
-          <div class="stat-item">
+          <div class="stat-box">
             <span class="stat-label">Combo</span>
-            <span id="stat-combo" class="stat-value">0</span>
+            <span id="stat-combo" class="stat-val">0</span>
           </div>
         </div>
       </div>
     </aside>
 
-    <!-- Center Panel: 10x20 Playfield -->
-    <section class="board-wrapper">
+    <!-- Center Column: 10x20 Playfield -->
+    <section id="board-frame" class="board-frame">
       <canvas id="game-canvas"></canvas>
 
-      <!-- Floating Toast for Line Clears & Combos -->
-      <div id="action-toast" class="action-toast">TETRIS!</div>
+      <!-- Floating Action Toast -->
+      <div id="action-toast" class="toast">TETRIS!</div>
 
       <!-- Start Overlay -->
       <div id="overlay-start" class="overlay">
         <h2>TETRIS</h2>
-        <p>Susun tetromino, bersihkan baris, dan cetak skor tertinggi dengan aturan standar modern (SRS, 7-Bag, Hold & Ghost).</p>
+        <p>Mainkan dengan <strong>keyboard</strong> atau langsung klik <strong>controller di bawah</strong> menggunakan mouse / sentuhan.</p>
         <button id="btn-start" class="primary-btn">Mulai Main</button>
       </div>
 
       <!-- Pause Overlay -->
       <div id="overlay-pause" class="overlay hidden">
-        <h2>PAUSED</h2>
-        <p>Permainan dijeda. Tekan P atau klik tombol di bawah untuk melanjutkan.</p>
+        <h2>JEDA</h2>
+        <p>Permainan dijeda. Tekan <strong>P</strong> atau klik tombol di bawah untuk melanjutkan.</p>
         <button id="btn-resume" class="primary-btn">Lanjutkan</button>
       </div>
 
       <!-- Game Over Overlay -->
       <div id="overlay-gameover" class="overlay hidden">
         <h2 style="color: var(--danger);">GAME OVER</h2>
-        <div class="final-stats">
-          <div class="final-stat-cell">
-            <span>Score</span>
+        <div class="final-grid">
+          <div class="final-cell">
+            <span>Skor</span>
             <strong id="final-score">0</strong>
           </div>
-          <div class="final-stat-cell">
-            <span>Best</span>
-            <strong id="final-best" style="color: #facc15;">0</strong>
+          <div class="final-cell">
+            <span>Tertinggi</span>
+            <strong id="final-best" style="color: var(--gold);">0</strong>
           </div>
-          <div class="final-stat-cell">
+          <div class="final-cell">
             <span>Level</span>
             <strong id="final-level">1</strong>
           </div>
-          <div class="final-stat-cell">
-            <span>Lines</span>
+          <div class="final-cell">
+            <span>Baris</span>
             <strong id="final-lines">0</strong>
           </div>
         </div>
@@ -552,47 +662,67 @@
       </div>
     </section>
 
-    <!-- Right Panel: NEXT Queue & Controls -->
-    <aside class="side-panel">
-      <div class="card">
-        <div class="card-title">
-          <span>Next</span>
+    <!-- Right Column: NEXT Queue -->
+    <aside class="side-col">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Berikutnya / Next</span>
           <span>4</span>
         </div>
         <div class="preview-box">
           <canvas id="next-canvas"></canvas>
         </div>
       </div>
-
-      <div class="card controls-card">
-        <div class="card-title">Controls</div>
-        <div class="controls-list">
-          <div class="control-row"><span>Geser</span><span><span class="kbd">←</span> <span class="kbd">→</span> / <span class="kbd">A</span> <span class="kbd">D</span></span></div>
-          <div class="control-row"><span>Soft Drop</span><span><span class="kbd">↓</span> / <span class="kbd">S</span></span></div>
-          <div class="control-row"><span>Hard Drop</span><span class="kbd">Space</span></div>
-          <div class="control-row"><span>Putar CW</span><span><span class="kbd">↑</span> / <span class="kbd">X</span></span></div>
-          <div class="control-row"><span>Putar CCW</span><span class="kbd">Z</span></div>
-          <div class="control-row"><span>Hold</span><span><span class="kbd">C</span> / <span class="kbd">Shift</span></span></div>
-          <div class="control-row"><span>Pause</span><span><span class="kbd">P</span> / <span class="kbd">Esc</span></span></div>
-          <div class="control-row"><span>Restart</span><span class="kbd">R</span></div>
-        </div>
-      </div>
     </aside>
   </main>
 
-  <!-- Compact Touch Controls for Mobile / Tablet -->
-  <section class="touch-controls" aria-label="Touch Controls">
-    <div class="touch-row">
-      <button id="t-hold" class="touch-btn">HOLD</button>
-      <button id="t-ccw" class="touch-btn">↺ CCW</button>
-      <button id="t-cw" class="touch-btn">↻ CW</button>
-      <button id="t-hard" class="touch-btn accent">⤓ DROP</button>
+  <!-- ALWAYS-VISIBLE ON-SCREEN CONTROLLER (Mouse & Touch Friendly) -->
+  <section class="controller-dock" aria-label="On-Screen Controller">
+    <!-- Movement Pad -->
+    <div class="ctrl-group ctrl-group-move">
+      <button id="ctrl-left" class="ctrl-btn" type="button" title="Geser Kiri (← / A)">
+        <span class="ctrl-icon">◀</span>
+        <span class="ctrl-label">Kiri</span>
+        <span class="ctrl-hint">← / A</span>
+      </button>
+      <button id="ctrl-down" class="ctrl-btn" type="button" title="Turun Cepat (↓ / S)">
+        <span class="ctrl-icon">▼</span>
+        <span class="ctrl-label">Turun</span>
+        <span class="ctrl-hint">↓ / S</span>
+      </button>
+      <button id="ctrl-right" class="ctrl-btn" type="button" title="Geser Kanan (→ / D)">
+        <span class="ctrl-icon">▶</span>
+        <span class="ctrl-label">Kanan</span>
+        <span class="ctrl-hint">→ / D</span>
+      </button>
     </div>
-    <div class="touch-row">
-      <button id="t-left" class="touch-btn">◀</button>
-      <button id="t-down" class="touch-btn">▼</button>
-      <button id="t-right" class="touch-btn">▶</button>
-      <button id="t-pause" class="touch-btn">⏸</button>
+
+    <!-- Hard Drop -->
+    <div class="ctrl-group ctrl-group-drop">
+      <button id="ctrl-hard" class="ctrl-btn btn-drop" type="button" title="Jatuhkan Langsung (Space)">
+        <span class="ctrl-icon">⤓</span>
+        <span class="ctrl-label">Hard Drop</span>
+        <span class="ctrl-hint">SPACE</span>
+      </button>
+    </div>
+
+    <!-- Rotation & Hold -->
+    <div class="ctrl-group ctrl-group-action">
+      <button id="ctrl-ccw" class="ctrl-btn" type="button" title="Putar Kiri / CCW (Z / Ctrl)">
+        <span class="ctrl-icon">↺</span>
+        <span class="ctrl-label">Putar CCW</span>
+        <span class="ctrl-hint">Z / Ctrl</span>
+      </button>
+      <button id="ctrl-cw" class="ctrl-btn" type="button" title="Putar Kanan / CW (↑ / X)">
+        <span class="ctrl-icon">↻</span>
+        <span class="ctrl-label">Putar CW</span>
+        <span class="ctrl-hint">↑ / X</span>
+      </button>
+      <button id="ctrl-hold" class="ctrl-btn btn-hold" type="button" title="Tahan Bidak (C / Shift)">
+        <span class="ctrl-icon">⇄</span>
+        <span class="ctrl-label">Hold</span>
+        <span class="ctrl-hint">C / Shift</span>
+      </button>
     </div>
   </section>
 
@@ -601,29 +731,29 @@
       "use strict";
 
       /* =====================================================================
-         1. CONSTANTS & TETRIS GUIDELINE DEFINITIONS
+         1. CONSTANTS & TETRIS GUIDELINE TABLES
          ===================================================================== */
       const COLS = 10;
       const VISIBLE_ROWS = 20;
       const HIDDEN_ROWS = 2;
-      const TOTAL_ROWS = VISIBLE_ROWS + HIDDEN_ROWS; // 22 rows total
+      const TOTAL_ROWS = VISIBLE_ROWS + HIDDEN_ROWS; // 22 total rows
       const LOCK_DELAY_MS = 500;
       const MAX_LOCK_RESETS = 15;
       const CLEAR_FLASH_MS = 220;
-      const HIGH_SCORE_KEY = "tetris_modern_best_score_v1";
+      const DAS_MS = 155; // Delayed Auto Shift
+      const ARR_MS = 45;  // Auto Repeat Rate
+      const HIGH_SCORE_KEY = "tetris_arcade_best_score_v2";
 
-      // Official Tetris Guideline Colors
       const COLORS = {
-        I: { main: "#06b6d4", light: "#67e8f9", dark: "#0e7490" }, // Cyan
-        O: { main: "#eab308", light: "#fef08a", dark: "#a16207" }, // Yellow
-        T: { main: "#a855f7", light: "#d8b4fe", dark: "#6b21a8" }, // Purple
-        S: { main: "#22c55e", light: "#86efac", dark: "#15803d" }, // Green
-        Z: { main: "#ef4444", light: "#fca5a5", dark: "#b91c1c" }, // Red
-        J: { main: "#3b82f6", light: "#93c5fd", dark: "#1d4ed8" }, // Blue
-        L: { main: "#f97316", light: "#fdba74", dark: "#c2410c" }  // Orange
+        I: { main: "#06b6d4", light: "#67e8f9", dark: "#0e7490" },
+        O: { main: "#eab308", light: "#fef08a", dark: "#a16207" },
+        T: { main: "#a855f7", light: "#d8b4fe", dark: "#6b21a8" },
+        S: { main: "#22c55e", light: "#86efac", dark: "#15803d" },
+        Z: { main: "#ef4444", light: "#fca5a5", dark: "#b91c1c" },
+        J: { main: "#3b82f6", light: "#93c5fd", dark: "#1d4ed8" },
+        L: { main: "#f97316", light: "#fdba74", dark: "#c2410c" }
       };
 
-      // Base shapes in Spawn State (0)
       const SHAPES = {
         I: [
           [0, 0, 0, 0],
@@ -664,8 +794,7 @@
         ]
       };
 
-      // Super Rotation System (SRS) Wall Kick Tables
-      // Converted to Canvas Y-down coordinates (positive dy moves DOWN, negative dy moves UP)
+      // Super Rotation System (SRS) Wall Kick Tables (Canvas Y-down coordinates)
       const JLSTZ_KICKS = {
         "0>1": [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
         "1>0": [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
@@ -691,7 +820,7 @@
       const PIECE_TYPES = ["I", "O", "T", "S", "Z", "J", "L"];
 
       /* =====================================================================
-         2. WEB AUDIO API SYNTHESIZER
+         2. WEB AUDIO API RETRO SYNTHESIZER
          ===================================================================== */
       class SoundEngine {
         constructor() {
@@ -705,7 +834,7 @@
               const AudioCtx = window.AudioContext || window.webkitAudioContext;
               if (AudioCtx) this.ctx = new AudioCtx();
             } catch (e) {
-              // Audio not supported
+              // Ignore if Web Audio API unavailable
             }
           }
           if (this.ctx && this.ctx.state === "suspended") {
@@ -718,7 +847,7 @@
           return this.muted;
         }
 
-        playTone(freq, duration, type = "sine", volume = 0.12, slideTo = null, delay = 0) {
+        tone(freq, dur, type = "sine", vol = 0.11, slideTo = null, delay = 0) {
           if (this.muted) return;
           this.init();
           if (!this.ctx) return;
@@ -731,72 +860,50 @@
             osc.type = type;
             osc.frequency.setValueAtTime(freq, now);
             if (slideTo !== null) {
-              osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + duration);
+              osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + dur);
             }
 
             gain.gain.setValueAtTime(0.001, now);
-            gain.gain.linearRampToValueAtTime(volume, now + 0.01);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            gain.gain.linearRampToValueAtTime(vol, now + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
             osc.connect(gain);
             gain.connect(this.ctx.destination);
-
             osc.start(now);
-            osc.stop(now + duration + 0.02);
+            osc.stop(now + dur + 0.02);
           } catch (e) {
-            // Ignore audio scheduling errors
+            // Ignore scheduling errors
           }
         }
 
-        move() {
-          this.playTone(260, 0.045, "triangle", 0.08, 300);
-        }
-
-        rotate() {
-          this.playTone(420, 0.06, "sine", 0.1, 560);
-        }
-
-        softDrop() {
-          this.playTone(180, 0.035, "triangle", 0.06, 150);
-        }
-
-        hardDrop() {
-          this.playTone(160, 0.11, "sawtooth", 0.12, 55);
-        }
-
-        hold() {
-          this.playTone(340, 0.06, "sine", 0.09, 460);
-        }
-
-        lock() {
-          this.playTone(130, 0.07, "square", 0.06, 90);
-        }
+        move() { this.tone(250, 0.04, "triangle", 0.075, 290); }
+        rotate() { this.tone(420, 0.055, "sine", 0.095, 570); }
+        softDrop() { this.tone(175, 0.03, "triangle", 0.055, 145); }
+        hardDrop() { this.tone(165, 0.1, "sawtooth", 0.11, 52); }
+        hold() { this.tone(330, 0.06, "sine", 0.085, 470); }
+        lock() { this.tone(125, 0.065, "square", 0.055, 88); }
 
         lineClear(count) {
           if (count === 4) {
-            // Tetris fanfare
-            this.playTone(523.25, 0.12, "square", 0.11, null, 0);
-            this.playTone(659.25, 0.12, "square", 0.11, null, 0.08);
-            this.playTone(783.99, 0.12, "square", 0.11, null, 0.16);
-            this.playTone(1046.5, 0.28, "square", 0.13, null, 0.24);
+            [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+              this.tone(n, i === 3 ? 0.28 : 0.11, "square", 0.11, null, i * 0.075);
+            });
           } else {
-            const base = 440 + count * 70;
-            this.playTone(base, 0.1, "triangle", 0.12, base * 1.25, 0);
-            this.playTone(base * 1.33, 0.15, "triangle", 0.12, base * 1.5, 0.07);
+            const base = 420 + count * 75;
+            this.tone(base, 0.09, "triangle", 0.11, base * 1.25, 0);
+            this.tone(base * 1.33, 0.14, "triangle", 0.11, base * 1.5, 0.065);
           }
         }
 
         levelUp() {
-          const notes = [440, 554.37, 659.25, 880];
-          notes.forEach((n, i) => {
-            this.playTone(n, 0.12, "triangle", 0.12, null, i * 0.07);
+          [440, 554.37, 659.25, 880].forEach((n, i) => {
+            this.tone(n, 0.11, "triangle", 0.11, null, i * 0.065);
           });
         }
 
         gameOver() {
-          const notes = [392, 349.23, 311.13, 261.63];
-          notes.forEach((n, i) => {
-            this.playTone(n, 0.22, "sawtooth", 0.1, n * 0.9, i * 0.14);
+          [392, 349.23, 311.13, 261.63].forEach((n, i) => {
+            this.tone(n, 0.2, "sawtooth", 0.095, n * 0.9, i * 0.13);
           });
         }
       }
@@ -804,7 +911,7 @@
       const sound = new SoundEngine();
 
       /* =====================================================================
-         3. DOM ELEMENTS & CANVAS SETUP
+         3. DOM REFERENCES & RESPONSIVE CANVAS SIZING
          ===================================================================== */
       const gameCanvas = document.getElementById("game-canvas");
       const ctx = gameCanvas.getContext("2d");
@@ -816,6 +923,7 @@
       const nextCanvas = document.getElementById("next-canvas");
       const nextCtx = nextCanvas.getContext("2d");
 
+      const boardFrame = document.getElementById("board-frame");
       const elScore = document.getElementById("stat-score");
       const elBest = document.getElementById("stat-best");
       const elLevel = document.getElementById("stat-level");
@@ -839,21 +947,31 @@
       const btnResume = document.getElementById("btn-resume");
       const btnPlayAgain = document.getElementById("btn-play-again");
 
-      let cellSize = 30;
-      let previewCellSize = 20;
+      const ctrlButtons = {
+        left: document.getElementById("ctrl-left"),
+        right: document.getElementById("ctrl-right"),
+        down: document.getElementById("ctrl-down"),
+        hard: document.getElementById("ctrl-hard"),
+        ccw: document.getElementById("ctrl-ccw"),
+        cw: document.getElementById("ctrl-cw"),
+        hold: document.getElementById("ctrl-hold")
+      };
+
+      let cellSize = 26;
+      let previewCellSize = 18;
 
       function resizeCanvases() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const vh = window.innerHeight;
         const vw = window.innerWidth;
 
-        // Calculate optimal cell size so board fits cleanly on desktop & mobile
-        const reservedHeight = vw <= 740 ? 215 : 100;
-        const maxBoardHeight = Math.max(320, vh - reservedHeight);
-        const maxBoardWidth = vw <= 500 ? vw - 210 : (vw <= 740 ? vw - 240 : 340);
+        // Reserve vertical space for Header + Always-Visible Controller Dock so everything fits without scrolling
+        const reservedH = vw <= 720 ? 210 : 155;
+        const maxBoardH = Math.max(280, vh - reservedH);
+        const maxBoardW = vw <= 480 ? vw - 196 : (vw <= 720 ? vw - 250 : 320);
 
-        cellSize = Math.floor(Math.min(maxBoardHeight / VISIBLE_ROWS, maxBoardWidth / COLS));
-        cellSize = Math.max(16, Math.min(32, cellSize));
+        cellSize = Math.floor(Math.min(maxBoardH / VISIBLE_ROWS, maxBoardW / COLS));
+        cellSize = Math.max(14, Math.min(30, cellSize));
 
         const boardW = cellSize * COLS;
         const boardH = cellSize * VISIBLE_ROWS;
@@ -864,20 +982,18 @@
         gameCanvas.height = Math.floor(boardH * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        // Preview canvases (Hold & Next)
-        previewCellSize = vw <= 500 ? 14 : 20;
-        const holdW = previewCellSize * 4.5;
-        const holdH = previewCellSize * 3.5;
+        previewCellSize = vw <= 480 ? 13 : (vw <= 720 ? 16 : 19);
 
+        const holdW = previewCellSize * 4.4;
+        const holdH = previewCellSize * 3.2;
         holdCanvas.style.width = `${holdW}px`;
         holdCanvas.style.height = `${holdH}px`;
         holdCanvas.width = Math.floor(holdW * dpr);
         holdCanvas.height = Math.floor(holdH * dpr);
         holdCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const nextW = previewCellSize * 4.5;
-        const nextH = previewCellSize * 12.5;
-
+        const nextW = previewCellSize * 4.4;
+        const nextH = previewCellSize * 12.2;
         nextCanvas.style.width = `${nextW}px`;
         nextCanvas.style.height = `${nextH}px`;
         nextCanvas.width = Math.floor(nextW * dpr);
@@ -888,7 +1004,7 @@
       }
 
       /* =====================================================================
-         4. GAME STATE & CORE HELPERS
+         4. GAME STATE & HELPERS
          ===================================================================== */
       const state = {
         board: [],
@@ -901,6 +1017,7 @@
         level: 1,
         lines: 0,
         combo: -1,
+        b2bTetris: false,
         status: "idle", // "idle" | "playing" | "paused" | "gameover"
         dropAccumulator: 0,
         lockTimer: 0,
@@ -908,7 +1025,8 @@
         clearingRows: [],
         clearTimer: 0,
         lastFrameTime: 0,
-        toastTimeout: null
+        toastTimeout: null,
+        glowTimeout: null
       };
 
       function loadBestScore() {
@@ -928,7 +1046,7 @@
           try {
             localStorage.setItem(HIGH_SCORE_KEY, String(state.bestScore));
           } catch (e) {
-            // Ignore storage quota errors
+            // Ignore storage errors
           }
         }
       }
@@ -937,28 +1055,22 @@
         return Array.from({ length: TOTAL_ROWS }, () => Array(COLS).fill(null));
       }
 
-      function cloneMatrix(matrix) {
-        return matrix.map((row) => row.slice());
+      function cloneMatrix(m) {
+        return m.map((row) => row.slice());
       }
 
       function rotateMatrix(matrix, dir) {
         const N = matrix.length;
-        const result = Array.from({ length: N }, () => Array(N).fill(0));
+        const out = Array.from({ length: N }, () => Array(N).fill(0));
         for (let r = 0; r < N; r++) {
           for (let c = 0; c < N; c++) {
-            if (dir === 1) {
-              // Clockwise
-              result[c][N - 1 - r] = matrix[r][c];
-            } else {
-              // Counter-clockwise
-              result[N - 1 - c][r] = matrix[r][c];
-            }
+            if (dir === 1) out[c][N - 1 - r] = matrix[r][c];
+            else out[N - 1 - c][r] = matrix[r][c];
           }
         }
-        return result;
+        return out;
       }
 
-      // 7-Bag Randomizer
       function refillQueue() {
         while (state.queue.length < 7) {
           const bag = PIECE_TYPES.slice();
@@ -971,18 +1083,25 @@
       }
 
       function getGravityIntervalMs(level) {
-        // Progressive Tetris Guideline-inspired gravity curve
-        const seconds = Math.pow(0.8 - (level - 1) * 0.007, level - 1);
-        return Math.max(45, seconds * 1000);
+        const sec = Math.pow(0.8 - (level - 1) * 0.007, level - 1);
+        return Math.max(45, sec * 1000);
       }
 
       function showToast(text) {
         elToast.textContent = text;
         elToast.classList.add("show");
         clearTimeout(state.toastTimeout);
-        state.toastTimeout = setTimeout(() => {
-          elToast.classList.remove("show");
-        }, 900);
+        state.toastTimeout = setTimeout(() => elToast.classList.remove("show"), 950);
+      }
+
+      function triggerBoardBump(isTetris = false) {
+        boardFrame.classList.add("bump");
+        setTimeout(() => boardFrame.classList.remove("bump"), 85);
+        if (isTetris) {
+          boardFrame.classList.add("tetris-glow");
+          clearTimeout(state.glowTimeout);
+          state.glowTimeout = setTimeout(() => boardFrame.classList.remove("tetris-glow"), 450);
+        }
       }
 
       function updateStatsUI() {
@@ -995,7 +1114,7 @@
       }
 
       /* =====================================================================
-         5. PIECE SPAWN, COLLISION, MOVEMENT & SRS ROTATION
+         5. PIECE LOGIC, COLLISION, SRS ROTATION & SCORING
          ===================================================================== */
       function isValidPosition(matrix, x, y) {
         for (let r = 0; r < matrix.length; r++) {
@@ -1003,12 +1122,8 @@
             if (!matrix[r][c]) continue;
             const nx = x + c;
             const ny = y + r;
-            if (nx < 0 || nx >= COLS || ny >= TOTAL_ROWS) {
-              return false;
-            }
-            if (ny >= 0 && state.board[ny][nx] !== null) {
-              return false;
-            }
+            if (nx < 0 || nx >= COLS || ny >= TOTAL_ROWS) return false;
+            if (ny >= 0 && state.board[ny][nx] !== null) return false;
           }
         }
         return true;
@@ -1021,20 +1136,11 @@
 
         const matrix = cloneMatrix(SHAPES[type]);
         const x = Math.floor((COLS - matrix[0].length) / 2);
-        // Spawn in hidden rows above visible playfield
         const y = type === "I" ? 0 : 1;
 
-        const piece = {
-          type,
-          matrix,
-          x,
-          y,
-          rotation: 0
-        };
+        const piece = { type, matrix, x, y, rotation: 0 };
 
-        // Check block-out (game over)
         if (!isValidPosition(piece.matrix, piece.x, piece.y)) {
-          // Try 1 row higher if available
           if (isValidPosition(piece.matrix, piece.x, piece.y - 1)) {
             piece.y -= 1;
           } else {
@@ -1090,7 +1196,6 @@
         if (!state.active || state.clearingRows.length > 0) return false;
         const p = state.active;
 
-        // O piece does not need wall kicks
         if (p.type === "O") {
           sound.rotate();
           return true;
@@ -1100,8 +1205,8 @@
         const toRot = (fromRot + dir + 4) % 4;
         const rotated = rotateMatrix(p.matrix, dir);
 
-        const kickTable = p.type === "I" ? I_KICKS : JLSTZ_KICKS;
-        const kicks = kickTable[`${fromRot}>${toRot}`] || [[0, 0]];
+        const table = p.type === "I" ? I_KICKS : JLSTZ_KICKS;
+        const kicks = table[`${fromRot}>${toRot}`] || [[0, 0]];
 
         for (const [kx, ky] of kicks) {
           if (isValidPosition(rotated, p.x + kx, p.y + ky)) {
@@ -1132,6 +1237,7 @@
           updateStatsUI();
         }
         sound.hardDrop();
+        triggerBoardBump(false);
         lockActivePiece();
       }
 
@@ -1185,13 +1291,11 @@
         state.holdUsed = false;
         updateStatsUI();
 
-        // Lock-out check: entire piece locked above the visible 20 rows
         if (lockedAboveVisible) {
           triggerGameOver();
           return;
         }
 
-        // Check completed lines
         const fullRows = [];
         for (let r = 0; r < TOTAL_ROWS; r++) {
           if (state.board[r].every((cell) => cell !== null)) {
@@ -1203,6 +1307,7 @@
           state.clearingRows = fullRows;
           state.clearTimer = CLEAR_FLASH_MS;
           sound.lineClear(fullRows.length);
+          if (fullRows.length === 4) triggerBoardBump(true);
         } else {
           state.combo = -1;
           updateStatsUI();
@@ -1214,7 +1319,6 @@
         const count = state.clearingRows.length;
         if (count === 0) return;
 
-        // Remove cleared rows and add empty rows at the top
         const remaining = state.board.filter((_, idx) => !state.clearingRows.includes(idx));
         while (remaining.length < TOTAL_ROWS) {
           remaining.unshift(Array(COLS).fill(null));
@@ -1222,23 +1326,30 @@
         state.board = remaining;
         state.clearingRows = [];
 
-        // Scoring: Single 100, Double 300, Triple 500, Tetris 800 * level
-        const basePoints = [0, 100, 300, 500, 800][count] || 800;
+        let basePoints = [0, 100, 300, 500, 800][count] || 800;
+        let isB2B = false;
+
+        if (count === 4) {
+          if (state.b2bTetris) {
+            basePoints = Math.floor(basePoints * 1.5); // Back-to-Back Tetris bonus (1200 * level)
+            isB2B = true;
+          }
+          state.b2bTetris = true;
+        } else {
+          state.b2bTetris = false;
+        }
+
         state.combo += 1;
         const comboBonus = state.combo > 0 ? 50 * state.combo * state.level : 0;
 
         state.score += basePoints * state.level + comboBonus;
         state.lines += count;
 
-        // Toast label
         const labels = ["", "SINGLE", "DOUBLE!", "TRIPLE!", "TETRIS!"];
-        let msg = labels[count] || "CLEAR!";
-        if (state.combo > 0) {
-          msg += `  ×${state.combo} COMBO`;
-        }
+        let msg = (isB2B ? "B2B " : "") + (labels[count] || "CLEAR!");
+        if (state.combo > 0) msg += ` ×${state.combo}`;
         showToast(msg);
 
-        // Level progression every 10 lines
         const newLevel = Math.floor(state.lines / 10) + 1;
         if (newLevel > state.level) {
           state.level = newLevel;
@@ -1251,10 +1362,11 @@
       }
 
       /* =====================================================================
-         6. GAME LIFECYCLE (START, PAUSE, GAME OVER, RESET)
+         6. GAME LIFECYCLE
          ===================================================================== */
       function startGame() {
         sound.init();
+        stopAllRepeats();
         state.board = createEmptyBoard();
         state.active = null;
         state.holdType = null;
@@ -1264,6 +1376,7 @@
         state.level = 1;
         state.lines = 0;
         state.combo = -1;
+        state.b2bTetris = false;
         state.clearingRows = [];
         state.clearTimer = 0;
         state.status = "playing";
@@ -1271,7 +1384,7 @@
         overlayStart.classList.add("hidden");
         overlayPause.classList.add("hidden");
         overlayGameOver.classList.add("hidden");
-        btnPause.textContent = "⏸ Pause";
+        btnPause.textContent = "⏸ Jeda";
 
         refillQueue();
         spawnPiece();
@@ -1281,18 +1394,20 @@
 
       function togglePause() {
         if (state.status === "playing") {
+          stopAllRepeats();
           state.status = "paused";
           overlayPause.classList.remove("hidden");
-          btnPause.textContent = "▶ Resume";
+          btnPause.textContent = "▶ Lanjut";
         } else if (state.status === "paused") {
           state.status = "playing";
           overlayPause.classList.add("hidden");
-          btnPause.textContent = "⏸ Pause";
+          btnPause.textContent = "⏸ Jeda";
           state.lastFrameTime = performance.now();
         }
       }
 
       function triggerGameOver() {
+        stopAllRepeats();
         state.status = "gameover";
         saveBestScore();
         sound.gameOver();
@@ -1306,7 +1421,7 @@
       }
 
       /* =====================================================================
-         7. RENDERING (BEVELED 3D BLOCKS, GHOST, HOLD, NEXT)
+         7. RENDERING
          ===================================================================== */
       function drawBlock(targetCtx, x, y, size, type, alpha = 1) {
         const c = COLORS[type];
@@ -1319,9 +1434,8 @@
         const bx = x + pad;
         const by = y + pad;
         const bs = size - pad * 2;
-        const bevel = Math.max(2, bs * 0.16);
+        const bevel = Math.max(2, bs * 0.17);
 
-        // Main fill
         targetCtx.fillStyle = c.main;
         targetCtx.fillRect(bx, by, bs, bs);
 
@@ -1350,8 +1464,8 @@
         targetCtx.fill();
 
         // Subtle inner gloss
-        targetCtx.fillStyle = "rgba(255, 255, 255, 0.12)";
-        targetCtx.fillRect(bx + bevel, by + bevel, bs - bevel * 2, (bs - bevel * 2) * 0.45);
+        targetCtx.fillStyle = "rgba(255, 255, 255, 0.14)";
+        targetCtx.fillRect(bx + bevel, by + bevel, bs - bevel * 2, (bs - bevel * 2) * 0.42);
 
         targetCtx.restore();
       }
@@ -1367,7 +1481,7 @@
         targetCtx.fillRect(x + pad, y + pad, size - pad * 2, size - pad * 2);
 
         targetCtx.strokeStyle = c.light;
-        targetCtx.globalAlpha = 0.55;
+        targetCtx.globalAlpha = 0.58;
         targetCtx.lineWidth = 1.5;
         targetCtx.strokeRect(x + pad + 0.5, y + pad + 0.5, size - pad * 2 - 1, size - pad * 2 - 1);
         targetCtx.restore();
@@ -1377,8 +1491,7 @@
         const w = COLS * cellSize;
         const h = VISIBLE_ROWS * cellSize;
 
-        // Clear background
-        ctx.fillStyle = "#070b14";
+        ctx.fillStyle = "#060a12";
         ctx.fillRect(0, 0, w, h);
 
         // Subtle grid lines
@@ -1397,7 +1510,7 @@
         }
         ctx.stroke();
 
-        // Locked board blocks
+        // Locked cells
         for (let r = HIDDEN_ROWS; r < TOTAL_ROWS; r++) {
           const isClearing = state.clearingRows.includes(r);
           const drawY = (r - HIDDEN_ROWS) * cellSize;
@@ -1408,7 +1521,6 @@
             drawBlock(ctx, c * cellSize, drawY, cellSize, cell);
           }
 
-          // Line-clear flash overlay
           if (isClearing) {
             const progress = state.clearTimer / CLEAR_FLASH_MS;
             ctx.fillStyle = `rgba(255, 255, 255, ${0.45 + 0.5 * Math.sin(progress * Math.PI * 3)})`;
@@ -1416,12 +1528,11 @@
           }
         }
 
-        // Ghost piece & Active piece
+        // Ghost & Active piece
         if (state.active && state.clearingRows.length === 0) {
           const p = state.active;
           const ghostY = getGhostY();
 
-          // Draw Ghost
           if (ghostY > p.y) {
             for (let r = 0; r < p.matrix.length; r++) {
               for (let c = 0; c < p.matrix[r].length; c++) {
@@ -1434,8 +1545,10 @@
             }
           }
 
-          // Draw Active Piece (subtle pulse if close to locking)
-          const lockPulse = isGrounded() ? 0.85 + 0.15 * Math.cos((state.lockTimer / LOCK_DELAY_MS) * Math.PI * 2) : 1;
+          const lockPulse = isGrounded()
+            ? 0.84 + 0.16 * Math.cos((state.lockTimer / LOCK_DELAY_MS) * Math.PI * 2)
+            : 1;
+
           for (let r = 0; r < p.matrix.length; r++) {
             for (let c = 0; c < p.matrix[r].length; c++) {
               if (!p.matrix[r][c]) continue;
@@ -1452,7 +1565,6 @@
         const shape = SHAPES[type];
         if (!shape) return;
 
-        // Calculate tight bounding box of the tetromino
         let minR = 4, maxR = -1, minC = 4, maxC = -1;
         for (let r = 0; r < shape.length; r++) {
           for (let c = 0; c < shape[r].length; c++) {
@@ -1480,8 +1592,8 @@
       }
 
       function renderHold() {
-        const w = previewCellSize * 4.5;
-        const h = previewCellSize * 3.5;
+        const w = previewCellSize * 4.4;
+        const h = previewCellSize * 3.2;
         holdCtx.clearRect(0, 0, w, h);
         if (state.holdType) {
           drawMiniPiece(holdCtx, state.holdType, w / 2, h / 2, previewCellSize);
@@ -1489,14 +1601,14 @@
       }
 
       function renderNext() {
-        const w = previewCellSize * 4.5;
-        const h = previewCellSize * 12.5;
+        const w = previewCellSize * 4.4;
+        const h = previewCellSize * 12.2;
         nextCtx.clearRect(0, 0, w, h);
 
         const upcoming = state.queue.slice(0, 4);
-        const slotHeight = h / 4;
-        upcoming.forEach((type, index) => {
-          drawMiniPiece(nextCtx, type, w / 2, slotHeight * index + slotHeight / 2, previewCellSize);
+        const slotH = h / 4;
+        upcoming.forEach((type, idx) => {
+          drawMiniPiece(nextCtx, type, w / 2, slotH * idx + slotH / 2, previewCellSize);
         });
       }
 
@@ -1517,26 +1629,19 @@
         if (state.status === "playing") {
           if (state.clearingRows.length > 0) {
             state.clearTimer -= dt;
-            if (state.clearTimer <= 0) {
-              finalizeLineClear();
-            }
+            if (state.clearTimer <= 0) finalizeLineClear();
           } else if (state.active) {
             const gravityMs = getGravityIntervalMs(state.level);
             state.dropAccumulator += dt;
 
             while (state.dropAccumulator >= gravityMs) {
               state.dropAccumulator -= gravityMs;
-              if (!movePiece(0, 1, false)) {
-                break;
-              }
+              if (!movePiece(0, 1, false)) break;
             }
 
-            // Lock delay handling
             if (isGrounded()) {
               state.lockTimer += dt;
-              if (state.lockTimer >= LOCK_DELAY_MS) {
-                lockActivePiece();
-              }
+              if (state.lockTimer >= LOCK_DELAY_MS) lockActivePiece();
             } else {
               state.lockTimer = 0;
             }
@@ -1548,26 +1653,114 @@
       }
 
       /* =====================================================================
-         9. KEYBOARD & TOUCH INPUT HANDLING
+         9. UNIFIED DAS/ARR INPUT CONTROLLER (MOUSE, TOUCH & KEYBOARD)
          ===================================================================== */
+      const activeRepeats = new Map();
+
+      function setVisualPress(btn, pressed) {
+        if (!btn) return;
+        btn.classList.toggle("is-pressed", pressed);
+      }
+
+      function flashButton(btn) {
+        if (!btn) return;
+        btn.classList.add("is-pressed");
+        setTimeout(() => btn.classList.remove("is-pressed"), 120);
+      }
+
+      function startRepeat(id, action, btn) {
+        if (activeRepeats.has(id)) return;
+        setVisualPress(btn, true);
+
+        if (state.status === "playing") action();
+
+        const entry = { timeout: null, interval: null, btn };
+        entry.timeout = setTimeout(() => {
+          entry.interval = setInterval(() => {
+            if (state.status === "playing") action();
+          }, ARR_MS);
+        }, DAS_MS);
+
+        activeRepeats.set(id, entry);
+      }
+
+      function stopRepeat(id) {
+        const entry = activeRepeats.get(id);
+        if (!entry) return;
+        clearTimeout(entry.timeout);
+        clearInterval(entry.interval);
+        setVisualPress(entry.btn, false);
+        activeRepeats.delete(id);
+      }
+
+      function stopAllRepeats() {
+        for (const id of Array.from(activeRepeats.keys())) {
+          stopRepeat(id);
+        }
+      }
+
+      // Bind Pointer Events for On-Screen Controller (Mouse & Touch)
+      function bindHoldController(btn, id, action) {
+        btn.addEventListener("pointerdown", (e) => {
+          if (e.button !== 0 && e.pointerType === "mouse") return;
+          e.preventDefault();
+          sound.init();
+          startRepeat(id, action, btn);
+        });
+
+        const end = () => stopRepeat(id);
+        btn.addEventListener("pointerup", end);
+        btn.addEventListener("pointerleave", end);
+        btn.addEventListener("pointercancel", end);
+        btn.addEventListener("lostpointercapture", end);
+      }
+
+      function bindTapController(btn, action) {
+        btn.addEventListener("pointerdown", (e) => {
+          if (e.button !== 0 && e.pointerType === "mouse") return;
+          e.preventDefault();
+          sound.init();
+          setVisualPress(btn, true);
+          if (state.status === "playing") action();
+        });
+
+        const end = () => setVisualPress(btn, false);
+        btn.addEventListener("pointerup", end);
+        btn.addEventListener("pointerleave", end);
+        btn.addEventListener("pointercancel", end);
+      }
+
+      bindHoldController(ctrlButtons.left, "ptr-left", () => movePiece(-1, 0));
+      bindHoldController(ctrlButtons.right, "ptr-right", () => movePiece(1, 0));
+      bindHoldController(ctrlButtons.down, "ptr-down", () => movePiece(0, 1, true));
+
+      bindTapController(ctrlButtons.hard, () => hardDrop());
+      bindTapController(ctrlButtons.ccw, () => rotatePiece(-1));
+      bindTapController(ctrlButtons.cw, () => rotatePiece(1));
+      bindTapController(ctrlButtons.hold, () => holdPiece());
+
+      // Keyboard Controls (synced with on-screen button visual press states)
       window.addEventListener("keydown", (e) => {
         const key = e.key;
         const lower = key.toLowerCase();
 
-        // Prevent page scrolling for game keys
         if (["ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp", " ", "Spacebar"].includes(key)) {
           e.preventDefault();
         }
 
         if (lower === "p" || key === "Escape") {
-          if (state.status === "playing" || state.status === "paused") {
+          if (!e.repeat && (state.status === "playing" || state.status === "paused")) {
+            flashButton(btnPause);
             togglePause();
           }
           return;
         }
 
         if (lower === "r") {
-          if (state.status !== "idle") startGame();
+          if (!e.repeat && state.status !== "idle") {
+            flashButton(btnRestart);
+            startGame();
+          }
           return;
         }
 
@@ -1578,44 +1771,46 @@
 
         if (state.status !== "playing") return;
 
-        switch (key) {
-          case "ArrowLeft":
-          case "a":
-          case "A":
-            movePiece(-1, 0);
-            break;
-          case "ArrowRight":
-          case "d":
-          case "D":
-            movePiece(1, 0);
-            break;
-          case "ArrowDown":
-          case "s":
-          case "S":
-            movePiece(0, 1, true);
-            break;
-          case " ":
-          case "Spacebar":
-            if (!e.repeat) hardDrop();
-            break;
-          case "ArrowUp":
-          case "x":
-          case "X":
-            if (!e.repeat) rotatePiece(1);
-            break;
-          case "z":
-          case "Z":
-            if (!e.repeat) rotatePiece(-1);
-            break;
-          case "c":
-          case "C":
-          case "Shift":
-            if (!e.repeat) holdPiece();
-            break;
+        if (key === "ArrowLeft" || lower === "a") {
+          if (!e.repeat) startRepeat("kbd-left", () => movePiece(-1, 0), ctrlButtons.left);
+        } else if (key === "ArrowRight" || lower === "d") {
+          if (!e.repeat) startRepeat("kbd-right", () => movePiece(1, 0), ctrlButtons.right);
+        } else if (key === "ArrowDown" || lower === "s") {
+          if (!e.repeat) startRepeat("kbd-down", () => movePiece(0, 1, true), ctrlButtons.down);
+        } else if (key === " " || key === "Spacebar") {
+          if (!e.repeat) {
+            flashButton(ctrlButtons.hard);
+            hardDrop();
+          }
+        } else if (key === "ArrowUp" || lower === "x") {
+          if (!e.repeat) {
+            flashButton(ctrlButtons.cw);
+            rotatePiece(1);
+          }
+        } else if (lower === "z" || key === "Control") {
+          if (!e.repeat) {
+            flashButton(ctrlButtons.ccw);
+            rotatePiece(-1);
+          }
+        } else if (lower === "c" || key === "Shift") {
+          if (!e.repeat) {
+            flashButton(ctrlButtons.hold);
+            holdPiece();
+          }
         }
       });
 
-      // UI Buttons
+      window.addEventListener("keyup", (e) => {
+        const key = e.key;
+        const lower = key.toLowerCase();
+        if (key === "ArrowLeft" || lower === "a") stopRepeat("kbd-left");
+        else if (key === "ArrowRight" || lower === "d") stopRepeat("kbd-right");
+        else if (key === "ArrowDown" || lower === "s") stopRepeat("kbd-down");
+      });
+
+      window.addEventListener("blur", stopAllRepeats);
+
+      // Utility & Overlay Buttons
       btnStart.addEventListener("click", startGame);
       btnResume.addEventListener("click", togglePause);
       btnPlayAgain.addEventListener("click", startGame);
@@ -1625,60 +1820,7 @@
       btnRestart.addEventListener("click", startGame);
       btnMute.addEventListener("click", () => {
         const muted = sound.toggleMute();
-        btnMute.textContent = muted ? "🔇 Muted" : "🔊 Sound";
-      });
-
-      // Touch Controls with Press-and-Hold repeat for Left/Right/Down
-      function bindTouchRepeat(elementId, action) {
-        const el = document.getElementById(elementId);
-        let interval = null;
-        let timeout = null;
-
-        const start = (e) => {
-          e.preventDefault();
-          if (state.status !== "playing") return;
-          action();
-          timeout = setTimeout(() => {
-            interval = setInterval(() => {
-              if (state.status === "playing") action();
-            }, 65);
-          }, 180);
-        };
-
-        const stop = () => {
-          clearTimeout(timeout);
-          clearInterval(interval);
-        };
-
-        el.addEventListener("pointerdown", start);
-        el.addEventListener("pointerup", stop);
-        el.addEventListener("pointerleave", stop);
-        el.addEventListener("pointercancel", stop);
-      }
-
-      bindTouchRepeat("t-left", () => movePiece(-1, 0));
-      bindTouchRepeat("t-right", () => movePiece(1, 0));
-      bindTouchRepeat("t-down", () => movePiece(0, 1, true));
-
-      document.getElementById("t-cw").addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        if (state.status === "playing") rotatePiece(1);
-      });
-      document.getElementById("t-ccw").addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        if (state.status === "playing") rotatePiece(-1);
-      });
-      document.getElementById("t-hard").addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        if (state.status === "playing") hardDrop();
-      });
-      document.getElementById("t-hold").addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        if (state.status === "playing") holdPiece();
-      });
-      document.getElementById("t-pause").addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        if (state.status === "playing" || state.status === "paused") togglePause();
+        btnMute.textContent = muted ? "🔇 Bisu" : "🔊 Suara";
       });
 
       /* =====================================================================
